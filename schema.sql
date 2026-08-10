@@ -1,4 +1,18 @@
 -- Run this inside your Supabase SQL Editor to create the necessary tables
+-- WARNING: This will drop existing tables and data!
+
+-- Drop existing policies if they exist
+DROP POLICY IF EXISTS "Allow public read access on products" ON products;
+DROP POLICY IF EXISTS "Allow public read access on inventory" ON inventory;
+DROP POLICY IF EXISTS "Allow public read access on orders" ON orders;
+DROP POLICY IF EXISTS "Allow public insert on orders" ON orders;
+DROP POLICY IF EXISTS "Allow public update on orders" ON orders;
+DROP POLICY IF EXISTS "Allow public update on inventory" ON inventory;
+
+-- Drop existing tables
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS inventory;
+DROP TABLE IF EXISTS products;
 
 -- 1. Create Products Table
 CREATE TABLE products (
