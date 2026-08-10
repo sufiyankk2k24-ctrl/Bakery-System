@@ -96,14 +96,10 @@
           </div>
         </div>
 
-        <button
-          type="submit"
-          :disabled="isLoading"
-          class="w-full py-3.5 rounded-xl text-white font-bold text-sm shadow-md transition-all active:scale-95 flex items-center justify-center space-x-2 bg-amber-600 hover:bg-amber-700"
-        >
-          <span v-if="!isLoading">Sign In To {{ selectedRole === 'admin' ? 'Admin Hub' : 'Customer Portal' }}</span>
-          <span v-else>Authenticating...</span>
-          <ArrowRight class="w-4 h-4" />
+        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors flex items-center justify-center space-x-2 disabled:opacity-70" :disabled="isLoading">
+          <span v-if="isLoading">Processing...</span>
+          <span v-else>{{ isRegistering ? 'Create Account' : 'Secure Login' }}</span>
+          <ArrowRight v-if="!isLoading" class="w-4 h-4" />
         </button>
       </form>
 
@@ -140,17 +136,27 @@ const handleLogin = async () => {
   isLoading.value = true;
   errorMessage.value = '';
 
-  const res = await authStore.login(email.value, password.value, selectedRole.value);
-  isLoading.value = false;
-
-  if (res.success) {
-    if (authStore.isAdmin) {
-      router.push('/admin');
+  try {
+    let res;
+    if (isRegistering.value) {
+      // In a real app we'd have name/phone fields, but for this demo we'll use defaults
+      res = await authStore.register('New User', email.value, password.value, '+92 000 0000000', selectedRole.value);
     } else {
-      router.push('/');
+      res = await authStore.login(email.value, password.value, selectedRole.value);
     }
-  } else {
-    errorMessage.value = res.message || 'Login failed. Please check your credentials.';
+    
+    isLoading.value = false;
+
+    if (res.success) {
+      if (authStore.isAdmin) {
+        router.push('/admin');
+      } else {
+        router.push('/');
+      }
+    }
+  } catch (err) {
+    isLoading.value = false;
+    errorMessage.value = err.message || (isRegistering.value ? 'Registration failed.' : 'Login failed. Please check your credentials.');
   }
 };
 
@@ -164,13 +170,18 @@ const quickDemoLogin = async (roleType) => {
     email.value = 'customer@bakery.com';
   }
 
-  await authStore.login(email.value, 'password123', selectedRole.value);
-  isLoading.value = false;
+  try {
+    await authStore.login(email.value, 'password123', selectedRole.value);
+    isLoading.value = false;
 
-  if (authStore.isAdmin) {
-    router.push('/admin');
-  } else {
-    router.push('/');
+    if (authStore.isAdmin) {
+      router.push('/admin');
+    } else {
+      router.push('/');
+    }
+  } catch (err) {
+    isLoading.value = false;
+    errorMessage.value = 'Demo accounts must be registered first in strict mode. Use standard login if they exist.';
   }
 };
 </script>
